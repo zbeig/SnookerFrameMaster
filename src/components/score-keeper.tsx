@@ -8,6 +8,8 @@ import { PlayerCard } from "@/components/player-card";
 export function ScoreKeeper() {
   const [player1Score, setPlayer1Score] = useState(0);
   const [player2Score, setPlayer2Score] = useState(0);
+  const [player1Name, setPlayer1Name] = useState("Player 1");
+  const [player2Name, setPlayer2Name] = useState("Player 2");
 
   const resetScores = () => {
     setPlayer1Score(0);
@@ -29,13 +31,15 @@ export function ScoreKeeper() {
 
         <main className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <PlayerCard
-            playerName="Player 1"
+            playerName={player1Name}
+            onPlayerNameChange={setPlayer1Name}
             score={player1Score}
             onScore={(points) => setPlayer1Score((s) => s + points)}
             onFoul={(points) => setPlayer2Score((s) => s + points)}
           />
           <PlayerCard
-            playerName="Player 2"
+            playerName={player2Name}
+            onPlayerNameChange={setPlayer2Name}
             score={player2Score}
             onScore={(points) => setPlayer2Score((s) => s + points)}
             onFoul={(points) => setPlayer1Score((s) => s + points)}

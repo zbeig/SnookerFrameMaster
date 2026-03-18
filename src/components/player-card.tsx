@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -8,9 +9,11 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { Input } from "@/components/ui/input";
 
 type PlayerCardProps = {
   playerName: string;
+  onPlayerNameChange: (name: string) => void;
   score: number;
   onScore: (points: number) => void;
   onFoul: (points: number) => void;
@@ -30,16 +33,46 @@ const foulPoints = [4, 5, 6, 7];
 
 export function PlayerCard({
   playerName,
+  onPlayerNameChange,
   score,
   onScore,
   onFoul,
 }: PlayerCardProps) {
+  const [isEditing, setIsEditing] = useState(false);
+
+  const handleNameSubmit = (newName: string) => {
+    if (newName.trim() && newName.trim() !== playerName) {
+      onPlayerNameChange(newName.trim());
+    }
+    setIsEditing(false);
+  };
+
   return (
     <Card className="bg-card border-border shadow-lg overflow-hidden">
       <CardHeader className="text-center space-y-4">
-        <CardTitle className="text-2xl font-semibold text-primary font-headline">
-          {playerName}
-        </CardTitle>
+        {isEditing ? (
+          <Input
+            defaultValue={playerName}
+            onBlur={(e) => handleNameSubmit(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                handleNameSubmit(e.currentTarget.value);
+              }
+              if (e.key === "Escape") {
+                setIsEditing(false);
+              }
+            }}
+            autoFocus
+            className="text-2xl font-semibold text-primary font-headline text-center"
+          />
+        ) : (
+          <CardTitle
+            className="text-2xl font-semibold text-primary font-headline cursor-pointer"
+            onClick={() => setIsEditing(true)}
+          >
+            {playerName}
+          </CardTitle>
+        )}
         <p className="text-8xl font-bold text-accent transition-all duration-300">
           {score}
         </p>
