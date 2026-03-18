@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { RefreshCw } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PlayerCard } from "@/components/player-card";
 
@@ -20,8 +21,14 @@ export function ScoreKeeper() {
     <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 md:p-8">
       <div className="max-w-7xl mx-auto">
         <header className="flex justify-between items-center mb-8">
+          <Button variant="ghost" asChild>
+            <Link href="/">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Modes
+            </Link>
+          </Button>
           <h1 className="text-3xl sm:text-4xl font-bold text-foreground font-headline">
-            Snooker FrameMaster
+            Single Frame
           </h1>
           <Button onClick={resetScores}>
             <RefreshCw className="mr-2 h-4 w-4" />

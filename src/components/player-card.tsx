@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 
 type PlayerCardProps = {
   playerName: string;
-  onPlayerNameChange: (name: string) => void;
+  onPlayerNameChange?: (name: string) => void;
   score: number;
   onScore: (points: number) => void;
   onFoul: (points: number) => void;
@@ -39,18 +39,26 @@ export function PlayerCard({
   onFoul,
 }: PlayerCardProps) {
   const [isEditing, setIsEditing] = useState(false);
+  
+  const isNameEditable = !!onPlayerNameChange;
 
   const handleNameSubmit = (newName: string) => {
-    if (newName.trim() && newName.trim() !== playerName) {
+    if (onPlayerNameChange && newName.trim() && newName.trim() !== playerName) {
       onPlayerNameChange(newName.trim());
     }
     setIsEditing(false);
   };
 
+  const handleTitleClick = () => {
+    if (isNameEditable) {
+        setIsEditing(true);
+    }
+  }
+
   return (
     <Card className="bg-card border-border shadow-lg overflow-hidden">
       <CardHeader className="text-center space-y-4">
-        {isEditing ? (
+        {isEditing && isNameEditable ? (
           <Input
             defaultValue={playerName}
             onBlur={(e) => handleNameSubmit(e.target.value)}
@@ -67,8 +75,8 @@ export function PlayerCard({
           />
         ) : (
           <CardTitle
-            className="text-2xl font-semibold text-primary font-headline cursor-pointer"
-            onClick={() => setIsEditing(true)}
+            className={`text-2xl font-semibold text-primary font-headline ${isNameEditable ? 'cursor-pointer' : ''}`}
+            onClick={handleTitleClick}
           >
             {playerName}
           </CardTitle>
