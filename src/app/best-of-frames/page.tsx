@@ -113,17 +113,19 @@ export default function BestOfFramesPage() {
   return (
     <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 md:p-8">
       <div className="max-w-7xl mx-auto">
-        <header className="flex justify-between items-center mb-4">
-           <Button variant="ghost" asChild>
-             <Link href="/">
-               <ArrowLeft className="mr-2 h-4 w-4" />
-               Back to Modes
-             </Link>
-           </Button>
+        <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 mb-4">
+          <div className="flex justify-start">
+            <Button variant="ghost" asChild>
+              <Link href="/">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back to Modes
+              </Link>
+            </Button>
+          </div>
           <h1 className="text-3xl sm:text-4xl font-bold text-foreground font-headline text-center">
             Best of {totalFrames}
           </h1>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 justify-end">
             <Button onClick={handleUndo} disabled={history.length === 0 || !!matchWinner}>
               <Undo className="mr-2 h-4 w-4" />
               Undo
