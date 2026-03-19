@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, RefreshCw } from "lucide-react";
+import { ArrowLeft, RefreshCw, Undo } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PlayerCard } from "@/components/player-card";
 
@@ -11,10 +11,34 @@ export function ScoreKeeper() {
   const [player2Score, setPlayer2Score] = useState(0);
   const [player1Name, setPlayer1Name] = useState("Player 1");
   const [player2Name, setPlayer2Name] = useState("Player 2");
+  const [history, setHistory] = useState<{ p1Score: number; p2Score: number }[]>([]);
+
+  const addHistory = () => {
+    setHistory((prev) => [...prev, { p1Score: player1Score, p2Score: player2Score }]);
+  };
+
+  const handleP1Score = (points: number) => {
+    addHistory();
+    setPlayer1Score((s) => s + points);
+  };
+
+  const handleP2Score = (points: number) => {
+    addHistory();
+    setPlayer2Score((s) => s + points);
+  };
 
   const resetScores = () => {
     setPlayer1Score(0);
     setPlayer2Score(0);
+    setHistory([]);
+  };
+
+  const handleUndo = () => {
+    if (history.length === 0) return;
+    const lastState = history[history.length - 1];
+    setPlayer1Score(lastState.p1Score);
+    setPlayer2Score(lastState.p2Score);
+    setHistory(history.slice(0, -1));
   };
 
   return (
@@ -30,10 +54,16 @@ export function ScoreKeeper() {
           <h1 className="text-3xl sm:text-4xl font-bold text-foreground font-headline">
             Single Frame
           </h1>
-          <Button onClick={resetScores}>
-            <RefreshCw className="mr-2 h-4 w-4" />
-            Reset Frame
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button onClick={handleUndo} disabled={history.length === 0}>
+              <Undo className="mr-2 h-4 w-4" />
+              Undo
+            </Button>
+            <Button onClick={resetScores}>
+              <RefreshCw className="mr-2 h-4 w-4" />
+              Reset Frame
+            </Button>
+          </div>
         </header>
 
         <main className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -41,15 +71,15 @@ export function ScoreKeeper() {
             playerName={player1Name}
             onPlayerNameChange={setPlayer1Name}
             score={player1Score}
-            onScore={(points) => setPlayer1Score((s) => s + points)}
-            onFoul={(points) => setPlayer2Score((s) => s + points)}
+            onScore={handleP1Score}
+            onFoul={handleP2Score}
           />
           <PlayerCard
             playerName={player2Name}
             onPlayerNameChange={setPlayer2Name}
             score={player2Score}
-            onScore={(points) => setPlayer2Score((s) => s + points)}
-            onFoul={(points) => setPlayer1Score((s) => s + points)}
+            onScore={handleP2Score}
+            onFoul={handleP1Score}
           />
         </main>
       </div>

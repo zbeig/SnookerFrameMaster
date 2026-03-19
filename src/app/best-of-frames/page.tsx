@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, RefreshCw, Trophy } from "lucide-react";
+import { ArrowLeft, RefreshCw, Trophy, Undo } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PlayerCard } from "@/components/player-card";
 import {
@@ -34,8 +34,31 @@ export default function BestOfFramesPage() {
   const [frameWinner, setFrameWinner] = useState<string | null>(null);
   const [matchWinner, setMatchWinner] = useState<string | null>(null);
   const [isSetupOpen, setIsSetupOpen] = useState(true);
+  const [history, setHistory] = useState<{ p1Score: number; p2Score: number }[]>([]);
 
   const framesToWin = Math.ceil(totalFrames / 2);
+
+  const addHistory = () => {
+    setHistory((prev) => [...prev, { p1Score, p2Score }]);
+  };
+
+  const handleP1Score = (points: number) => {
+    addHistory();
+    setPlayer1Score((s) => s + points);
+  };
+
+  const handleP2Score = (points: number) => {
+    addHistory();
+    setPlayer2Score((s) => s + points);
+  };
+
+  const handleUndo = () => {
+    if (history.length === 0) return;
+    const lastState = history[history.length - 1];
+    setPlayer1Score(lastState.p1Score);
+    setPlayer2Score(lastState.p2Score);
+    setHistory(history.slice(0, -1));
+  };
 
   const resetCurrentFrame = () => {
     setPlayer1Score(0);
@@ -46,6 +69,7 @@ export default function BestOfFramesPage() {
     resetCurrentFrame();
     setFrameWinner(null);
     setShowWinnerDialog(false);
+    setHistory([]);
   };
 
   const handleEndFrame = (winner: "player1" | "player2") => {
@@ -79,6 +103,7 @@ export default function BestOfFramesPage() {
     setFrameWinner(null);
     setShowWinnerDialog(false);
     setIsSetupOpen(true);
+    setHistory([]);
   };
 
   const handleNewMatch = () => {
@@ -98,10 +123,16 @@ export default function BestOfFramesPage() {
           <h1 className="text-3xl sm:text-4xl font-bold text-foreground font-headline text-center">
             Best of {totalFrames}
           </h1>
-          <Button onClick={handleNewMatch}>
-            <RefreshCw className="mr-2 h-4 w-4" />
-            New Match
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button onClick={handleUndo} disabled={history.length === 0 || !!matchWinner}>
+              <Undo className="mr-2 h-4 w-4" />
+              Undo
+            </Button>
+            <Button onClick={handleNewMatch}>
+              <RefreshCw className="mr-2 h-4 w-4" />
+              New Match
+            </Button>
+          </div>
         </header>
 
         <div className="flex justify-center items-center gap-4 my-4">
@@ -132,15 +163,15 @@ export default function BestOfFramesPage() {
                 playerName={player1Name}
                 onPlayerNameChange={setPlayer1Name}
                 score={player1Score}
-                onScore={(points) => setPlayer1Score((s) => s + points)}
-                onFoul={(points) => setPlayer2Score((s) => s + points)}
+                onScore={handleP1Score}
+                onFoul={handleP2Score}
               />
               <PlayerCard
                 playerName={player2Name}
                 onPlayerNameChange={setPlayer2Name}
                 score={player2Score}
-                onScore={(points) => setPlayer2Score((s) => s + points)}
-                onFoul={(points) => setPlayer1Score((s) => s + points)}
+                onScore={handleP2Score}
+                onFoul={handleP1Score}
               />
             </main>
             <div className="flex justify-center gap-4 mt-8">

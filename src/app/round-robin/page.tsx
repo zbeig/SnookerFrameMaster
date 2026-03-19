@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, RefreshCw, UserPlus, Trophy, Users } from "lucide-react";
+import { ArrowLeft, RefreshCw, UserPlus, Trophy, Users, Undo } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PlayerCard } from "@/components/player-card";
 import { Input } from "@/components/ui/input";
@@ -31,6 +31,26 @@ export default function RoundRobinPage() {
 
   const [p1Score, setP1Score] = useState(0);
   const [p2Score, setP2Score] = useState(0);
+  const [history, setHistory] = useState<{ p1Score: number; p2Score: number }[]>([]);
+
+  const addHistory = () => {
+    setHistory((prev) => [...prev, { p1Score, p2Score }]);
+  };
+  const handleP1Score = (points: number) => {
+    addHistory();
+    setP1Score((s) => s + points);
+  };
+  const handleP2Score = (points: number) => {
+    addHistory();
+    setP2Score((s) => s + points);
+  };
+  const handleUndo = () => {
+    if (history.length === 0) return;
+    const lastState = history[history.length - 1];
+    setP1Score(lastState.p1Score);
+    setP2Score(lastState.p2Score);
+    setHistory(history.slice(0, -1));
+  };
 
   const addPlayer = () => {
     if (newPlayerName.trim() && !players.find(p => p.name === newPlayerName.trim())) {
@@ -53,11 +73,13 @@ export default function RoundRobinPage() {
     setTournamentWinner(null);
     setFinalMatch(null);
     setPlayers(players.map(p => ({...p, wins: 0})));
+    setHistory([]);
   };
   
   const handleFinalWin = (winnerName: string) => {
     setTournamentWinner(winnerName);
     setFinalMatch(null);
+    setHistory([]);
   }
 
   const handleMatchWin = (winnerIndex: number) => {
@@ -73,6 +95,7 @@ export default function RoundRobinPage() {
 
     setP1Score(0);
     setP2Score(0);
+    setHistory([]);
 
     const nextMatchIndex = currentMatchIndex + 1;
     if (nextMatchIndex < matches.length) {
@@ -97,6 +120,7 @@ export default function RoundRobinPage() {
       setFinalMatch(null);
       setP1Score(0);
       setP2Score(0);
+      setHistory([]);
   };
 
   const currentMatch = currentMatchIndex !== null ? matches[currentMatchIndex] : null;
@@ -177,10 +201,16 @@ export default function RoundRobinPage() {
                 <h1 className="text-3xl sm:text-4xl font-bold text-foreground font-headline text-center">
                     Round Robin
                 </h1>
-                <Button onClick={resetTournament}>
-                    <RefreshCw className="mr-2 h-4 w-4" />
-                    New Tournament
-                </Button>
+                <div className="flex items-center gap-2">
+                    <Button onClick={handleUndo} disabled={history.length === 0 || (!currentMatch && !finalMatch)}>
+                        <Undo className="mr-2 h-4 w-4" />
+                        Undo
+                    </Button>
+                    <Button onClick={resetTournament}>
+                        <RefreshCw className="mr-2 h-4 w-4" />
+                        New Tournament
+                    </Button>
+                </div>
             </header>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -194,14 +224,14 @@ export default function RoundRobinPage() {
                                 <PlayerCard
                                     playerName={finalMatch.player1.name}
                                     score={p1Score}
-                                    onScore={(points) => setP1Score((s) => s + points)}
-                                    onFoul={(points) => setP2Score((s) => s + points)}
+                                    onScore={handleP1Score}
+                                    onFoul={handleP2Score}
                                 />
                                 <PlayerCard
                                     playerName={finalMatch.player2.name}
                                     score={p2Score}
-                                    onScore={(points) => setP2Score((s) => s + points)}
-                                    onFoul={(points) => setP1Score((s) => s + points)}
+                                    onScore={handleP2Score}
+                                    onFoul={handleP1Score}
                                 />
                             </main>
                              <div className="flex justify-center gap-4 mt-8">
@@ -222,14 +252,14 @@ export default function RoundRobinPage() {
                                 <PlayerCard
                                     playerName={p1_rr.name}
                                     score={p1Score}
-                                    onScore={(points) => setP1Score((s) => s + points)}
-                                    onFoul={(points) => setP2Score((s) => s + points)}
+                                    onScore={handleP1Score}
+                                    onFoul={handleP2Score}
                                 />
                                 <PlayerCard
                                     playerName={p2_rr.name}
                                     score={p2Score}
-                                    onScore={(points) => setP2Score((s) => s + points)}
-                                    onFoul={(points) => setP1Score((s) => s + points)}
+                                    onScore={handleP2Score}
+                                    onFoul={handleP1Score}
                                 />
                             </main>
                              <div className="flex justify-center gap-4 mt-8">
